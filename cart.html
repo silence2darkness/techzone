@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>سلة المشتريات | تك زون</title>
-<link rel="stylesheet" href="assets/style.css?v=20261222f">
+<link rel="stylesheet" href="assets/style.css?v=20261222g">
 <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><rect width='100' height='100' rx='22' fill='%231e5eff'/><text x='50' y='68' font-size='46' font-family='Arial' font-weight='bold' fill='white' text-anchor='middle'>TZ</text></svg>">
 </head>
 <body data-page="all">
@@ -17,15 +17,32 @@
   </div>
 </main>
 <footer class="site" id="site-footer"></footer>
-<script src="assets/data.js?v=20261222f"></script>
-<script src="assets/app.js?v=20261222f"></script>
+<script src="assets/data.js?v=20261222g"></script>
+<script src="assets/app.js?v=20261222g"></script>
 <script>
-function render() {
+function lastOrderHTML(last) {
+  if (!last) return '';
+  const d = new Date(last.at).toLocaleDateString('ar-EG', { day: 'numeric', month: 'long', year: 'numeric' });
+  return `<div class="lastorder">آخر طلب عندك <b>${esc(last.code)}</b> — ${d} — <b>${money(last.total)}</b>
+    <div style="margin-top:4px;color:#667085;font-size:12.5px">محفوظ في «طلباتي» ومش هيتأثر بالسلة.</div></div>`;
+}
+
+async function render() {
+  try { await Auth.init(); } catch (e) {}
   const lines = Cart.lines();
+  let orders = [];
+  try { orders = await Orders.list(); } catch (e) { orders = []; }
+  const last = orders[0] || null;
+  const ordersBtn = `<a class="btn line block" style="margin-top:10px" href="account.html#orders">طلباتي${orders.length ? ' (' + orders.length + ')' : ''}</a>`;
+
   if (!lines.length) {
-    $('#cartPanel').innerHTML = `<div class="empty"><b>السلة فاضية</b>لسه مفيش منتجات في السلة.
-      <div style="margin-top:14px"><a class="btn primary" href="shop.html">ابدأ التسوّق</a></div></div>`;
-    $('#summaryPanel').innerHTML = `<h3>ملخص الطلب</h3><div class="srow"><span>الإجمالي</span><span>0 ج.م</span></div>`;
+    $('#cartPanel').innerHTML = `<div class="empty"><b>السلة فاضية</b>${last ? 'مفيش منتجات مستنية هنا دلوقتي.' : 'لسه مفيش منتجات في السلة.'}
+      ${lastOrderHTML(last)}
+      <div style="margin-top:16px;display:flex;gap:10px;justify-content:center;flex-wrap:wrap">
+        <a class="btn primary" href="shop.html">ابدأ التسوّق</a>
+        <a class="btn line" href="account.html#orders">طلباتي</a>
+      </div></div>`;
+    $('#summaryPanel').innerHTML = `<h3>ملخص الطلب</h3><div class="srow"><span>الإجمالي</span><span>0 ج.م</span></div>${ordersBtn}`;
     return;
   }
   $('#cartPanel').innerHTML = `<h3>السلة (${Cart.count()} قطعة)</h3>` + lines.map(l => `
@@ -55,6 +72,7 @@ function render() {
     <div class="srow total"><span>الإجمالي</span><span>${money(Cart.total())}</span></div>
     <a class="btn primary block" style="margin-top:14px" href="checkout.html">إتمام الطلب</a>
     <a class="btn line block" style="margin-top:10px" href="shop.html">متابعة التسوّق</a>
+    ${ordersBtn}
     <p style="font-size:12px;color:#667085;margin:12px 0 0">الدفع عند الاستلام متاح لكل المحافظات.</p>`;
 
   $$('[data-inc]').forEach(b => b.onclick = () => { const l = Cart.items()[b.dataset.inc]; Cart.setQty(b.dataset.inc, l + 1); render(); });

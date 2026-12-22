@@ -230,6 +230,7 @@ nav.cats a:hover,nav.cats a.on{color:var(--brand);border-bottom-color:var(--bran
 
 /* ---------- cart / checkout ---------- */
 .two{display:grid;grid-template-columns:1fr 360px;gap:22px;padding:26px 0 60px;align-items:start}
+.two>*{min-width:0}
 @media(max-width:900px){.two{grid-template-columns:1fr}}
 .panel{background:#fff;border:1.5px solid var(--line);border-radius:var(--radius);padding:20px}
 .panel h3{margin:0 0 16px;font-size:17px;font-weight:900}
@@ -259,6 +260,7 @@ nav.cats a:hover,nav.cats a.on{color:var(--brand);border-bottom-color:var(--bran
 .authtabs{display:flex;background:var(--bg);border-radius:12px;padding:4px;margin-bottom:18px}
 .authtabs button{flex:1;border:0;background:transparent;padding:10px;border-radius:9px;font-weight:800;font-size:14px;color:#475467}
 .authtabs button.on{background:#fff;color:var(--brand);box-shadow:var(--shadow)}
+.lastorder{margin-top:16px;background:#f8fafc;border:1.5px solid var(--line);border-radius:12px;padding:12px 14px;font-size:13.5px;color:#344054}
 .order{border:1.5px solid var(--line);border-radius:12px;padding:14px;margin-bottom:12px}
 .order .oh{display:flex;justify-content:space-between;gap:10px;align-items:center;flex-wrap:wrap;margin-bottom:8px}
 .order .code{font-weight:900;font-size:14px}

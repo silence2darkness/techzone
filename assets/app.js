@@ -71,7 +71,10 @@ const DB = {
       if (!window.supabase) {
         await new Promise((res, rej) => {
           const sc = document.createElement('script');
-          sc.src = CLOUD.lib; sc.async = true; sc.onload = res; sc.onerror = rej;
+          sc.src = CLOUD.lib; sc.async = true;
+          const t = setTimeout(() => rej(new Error('lib timeout')), 6000);
+          sc.onload = () => { clearTimeout(t); res(); };
+          sc.onerror = () => { clearTimeout(t); rej(new Error('lib error')); };
           document.head.appendChild(sc);
         });
       }
