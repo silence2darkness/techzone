@@ -94,8 +94,8 @@ document.addEventListener('DOMContentLoaded', () => {
   }).join('');
 
   const pick = ids => ids.map(id => PRODUCTS.find(p => p.id === id)).filter(Boolean);
-  $('#featured').innerHTML = pick(['p35','p18','p10','p42','p31','p03','p28','p48']).map(cardHTML).join('');
-  $('#laptops').innerHTML = PRODUCTS.filter(p => p.cat === 'laptops').slice(0, 8).map(cardHTML).join('');
+  $('#featured').innerHTML = pick(['p35','p18','p10','p42','p31','p03','p28','p48']).map((p, i) => cardHTML(p, i)).join('');
+  $('#laptops').innerHTML = PRODUCTS.filter(p => p.cat === 'laptops').slice(0, 8).map((p, i) => cardHTML(p, i)).join('');
   bindAddButtons();
 });
 </script>

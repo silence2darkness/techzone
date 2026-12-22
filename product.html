@@ -66,7 +66,7 @@ document.addEventListener('DOMContentLoaded', () => {
   $('#buyBtn').onclick = () => { Cart.add(p.id, Math.max(1, Number(qtyEl.value) || 1)); location.href = 'cart.html'; };
 
   const rel = PRODUCTS.filter(x => x.cat === p.cat && x.id !== p.id).slice(0, 4);
-  $('#related').innerHTML = rel.map(cardHTML).join('');
+  $('#related').innerHTML = rel.map((p, i) => cardHTML(p, i)).join('');
   bindAddButtons();
 });
 </script>

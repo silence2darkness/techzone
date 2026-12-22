@@ -118,7 +118,7 @@ function apply() {
   if (state.sort === 'price-desc') list.sort((a, b) => b.price - a.price);
   if (state.sort === 'name') list.sort((a, b) => a.name.localeCompare(b.name, 'ar'));
 
-  $('#results').innerHTML = list.map(cardHTML).join('');
+  $('#results').innerHTML = list.map((p, i) => cardHTML(p, i)).join('');
   bindAddButtons($('#results'));
   $('#noresults').classList.toggle('hide', list.length > 0);
   const anyFilter = !!state.q || state.cats.length > 0 || state.brands.length > 0 || state.min != null || state.max != null;

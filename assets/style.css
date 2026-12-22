@@ -144,7 +144,11 @@ nav.cats a:hover,nav.cats a.on{color:var(--brand);border-bottom-color:var(--bran
 .card{background:var(--card);border:1.5px solid var(--line);border-radius:var(--radius);overflow:hidden;
   display:flex;flex-direction:column;transition:.18s;position:relative}
 .card:hover{box-shadow:var(--shadow-lg);border-color:#d3dcf5;transform:translateY(-3px)}
-.card .thumb{background:#fff;padding:14px;display:grid;place-items:center;height:186px;border-bottom:1px solid var(--line)}
+.card .thumb{position:relative;background:#fff;padding:14px;display:grid;place-items:center;height:186px;border-bottom:1px solid var(--line);overflow:hidden}
+.card .thumb::before{content:"";position:absolute;inset:0;background:linear-gradient(100deg,#f2f5fa 30%,#e8eef8 50%,#f2f5fa 70%);background-size:200% 100%;animation:thumbShimmer 1.3s linear infinite}
+.card .thumb img{position:relative;z-index:1}
+@keyframes thumbShimmer{from{background-position:180% 0}to{background-position:-20% 0}}
+@media(prefers-reduced-motion:reduce){.card .thumb::before{animation:none}}
 .card .thumb img{max-height:158px;object-fit:contain;transition:.25s}
 .card:hover .thumb img{transform:scale(1.05)}
 .card .body{padding:14px;display:flex;flex-direction:column;gap:8px;flex:1}

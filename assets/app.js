@@ -178,9 +178,12 @@ function renderFooter() {
 }
 
 /* ---------- product card ---------- */
-function cardHTML(p) {
+function cardHTML(p, i = 99) {
+  const eager = i < 4;
   return `<article class="card">
-    <a class="thumb" href="product.html?id=${p.id}"><img src="${p.img}" alt="${esc(p.name)}" loading="lazy"></a>
+    <a class="thumb" href="product.html?id=${p.id}"><img src="${p.img}" alt="${esc(p.name)}"
+      loading="${eager ? 'eager' : 'lazy'}" decoding="async"${eager ? ' fetchpriority="high"' : ''}
+      onerror="this.style.visibility='hidden'"></a>
     <div class="body">
       <span class="brand">${esc(p.brand)}</span>
       <h3><a href="product.html?id=${p.id}">${esc(p.name)}</a></h3>
