@@ -122,7 +122,11 @@ const Auth = {
   users() { return store.get('tz_users', []); },
   current() { return store.get('tz_user_cache', null); },
   isCloud() { return !!(DB.online && DB.session); },
-  async init() {
+  init() {
+    if (!Auth._p) Auth._p = Auth._init();
+    return Auth._p;
+  },
+  async _init() {
     await DB.init();
     if (DB.online && DB.session) {
       const u = DB.session.user;
@@ -147,7 +151,10 @@ const Auth = {
     if (DB.online) {
       const { data, error } = await DB.client.auth.signUp({
         email, password: pass,
-        options: { data: { full_name: name, phone } }
+        options: {
+          emailRedirectTo: location.origin + location.pathname.replace(/[^/]*$/, '') + 'account.html',
+          data: { full_name: name, phone }
+        }
       });
       if (error) throw new Error(authError(error.message));
       if (!data.session) return { pending: true, email };
