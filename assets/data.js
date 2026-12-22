@@ -422,11 +422,12 @@ const PRODUCTS=[
 },
 {
 "id": "p25",
-"name": "رام Lexar DDR4-3200 CL22 UDIMM",
+"name": "رام Lexar DDR4-3200 CL22 UDIMM — 8GB",
 "brand": "Lexar",
 "cat": "ram",
 "price": 3350,
 "specs": [
+"السعة: 8GB",
 "النوع: DDR4",
 "التردد: 3200MHz",
 "CL22",
@@ -499,25 +500,26 @@ const PRODUCTS=[
 },
 {
 "id": "p30",
-"name": "هارد SSD Lexar NS100 SATA III",
+"name": "هارد SSD Lexar NS100 SATA III — 128GB",
 "brand": "Lexar",
 "cat": "storage",
 "price": 1600,
 "specs": [
+"السعة: 128GB",
 "النوع: SATA III 2.5 بوصة",
-"سرعات قراءة تصل 550MB/s",
-"متوفر بأكثر من سعة"
+"سرعات قراءة تصل 550MB/s"
 ],
 "desc": "أرخص طريقة تسرّع جهاز قديم: استبدال الهارد الميكانيكي بـSSD.",
 "img": "img/p30.jpg"
 },
 {
 "id": "p31",
-"name": "هارد SSD Crucial E100 NVMe Gen4",
+"name": "هارد SSD Crucial E100 NVMe Gen4 — 480GB",
 "brand": "Crucial",
 "cat": "storage",
-"price": 4500,
+"price": 4149,
 "specs": [
+"السعة: 480GB",
 "النوع: NVMe M.2",
 "الجيل: PCIe Gen4",
 "تركيب مباشر على اللوحة"
@@ -527,11 +529,12 @@ const PRODUCTS=[
 },
 {
 "id": "p32",
-"name": "هارد SSD Kingston NV3 NVMe PCIe 4.0",
+"name": "هارد SSD Kingston NV3 NVMe PCIe 4.0 — 1TB",
 "brand": "Kingston",
 "cat": "storage",
 "price": 7550,
 "specs": [
+"السعة: 1 تيرابايت",
 "النوع: NVMe M.2 2280",
 "الجيل: PCIe 4.0",
 "مناسب للابتوبات والديسك توب"
@@ -541,11 +544,12 @@ const PRODUCTS=[
 },
 {
 "id": "p33",
-"name": "هارد SSD MSI SPATIUM M461 PCIe 4.0",
+"name": "هارد SSD MSI SPATIUM M461 PCIe 4.0 — 1TB",
 "brand": "MSI",
 "cat": "storage",
 "price": 8250,
 "specs": [
+"السعة: 1 تيرابايت",
 "النوع: NVMe M.2",
 "الجيل: PCIe 4.0",
 "مشتت حراري مدمج"

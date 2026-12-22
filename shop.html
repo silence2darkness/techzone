@@ -14,8 +14,9 @@
 <main class="container">
   <div class="crumbs"><a href="index.html">الرئيسية</a> / <span id="crumb">كل المنتجات</span></div>
   <div class="shop">
+    <div class="filterbackdrop" id="fbackdrop"></div>
     <aside class="filters" id="filters">
-      <h4>تصفية النتائج</h4>
+      <div class="sheethead"><h4>تصفية النتائج</h4><button class="sheetclose" id="closeFilters" type="button" aria-label="إغلاق">✕</button></div>
       <div class="fgroup">
         <h4 style="font-size:13.5px;margin-bottom:8px">القسم</h4>
         <div id="fcat"></div>
@@ -40,12 +41,14 @@
         <div id="fbrand"></div>
       </div>
       <button class="btn line block" id="freset" style="margin-top:6px">مسح الفلاتر</button>
+      <button class="btn primary block sheetapply" id="applyFilters" style="margin-top:10px">عرض النتائج</button>
     </aside>
 
     <section>
       <div class="toolbar">
         <span class="res" id="res">—</span>
         <div style="display:flex;gap:10px;align-items:center;flex-wrap:wrap">
+          <button class="btn line filterbtn" id="openFilters" type="button">فلتر <span class="fcount" id="fcount"></span></button>
           <button class="chipbtn hide" id="fclear" type="button">مسح الفلاتر ✕</button>
           <label for="fsort" style="font-size:13px;color:#667085;font-weight:700">ترتيب:</label>
           <select id="fsort">
@@ -123,6 +126,8 @@ function apply() {
   $('#noresults').classList.toggle('hide', list.length > 0);
   const anyFilter = !!state.q || state.cats.length > 0 || state.brands.length > 0 || state.min != null || state.max != null;
   $('#fclear').classList.toggle('hide', !anyFilter);
+  const fcount = state.cats.length + state.brands.length + ((state.min != null || state.max != null) ? 1 : 0);
+  $('#fcount').textContent = fcount ? '(' + fcount + ')' : '';
   $('#res').textContent = list.length + ' منتج' + (state.q ? ' للبحث عن "' + state.q + '"' : '');
   const title = state.cats.length === 1 ? catName(state.cats[0]) : (state.q ? 'نتائج البحث' : 'كل المنتجات');
   $('#crumb').textContent = title;
@@ -180,6 +185,14 @@ document.addEventListener('DOMContentLoaded', () => {
     $$('#fpricechips .chipbtn').forEach(x => x.classList.remove('on'));
     b.classList.add('on'); apply();
   });
+  const sheet = $('#filters'), backdrop = $('#fbackdrop');
+  const openSheet = () => { sheet.classList.add('open'); backdrop.classList.add('open'); document.body.style.overflow = 'hidden'; };
+  const closeSheet = () => { sheet.classList.remove('open'); backdrop.classList.remove('open'); document.body.style.overflow = ''; };
+  $('#openFilters').onclick = openSheet;
+  $('#closeFilters').onclick = closeSheet;
+  $('#applyFilters').onclick = closeSheet;
+  backdrop.onclick = closeSheet;
+  document.addEventListener('keydown', e => { if (e.key === 'Escape') closeSheet(); });
   $('#freset').onclick = resetAll;
   $('#freset2').onclick = resetAll;
   $('#fclear').onclick = resetAll;

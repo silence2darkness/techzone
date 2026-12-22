@@ -182,11 +182,11 @@ function cardHTML(p, i = 99) {
   const eager = i < 4;
   return `<article class="card">
     <a class="thumb" href="product.html?id=${p.id}"><img src="${p.img}" alt="${esc(p.name)}"
-      loading="${eager ? 'eager' : 'lazy'}" decoding="async"${eager ? ' fetchpriority="high"' : ''}
+      loading="${eager ? 'eager' : 'lazy'}" decoding="${eager ? 'sync' : 'async'}"${eager ? ' fetchpriority="high"' : ''}
       onerror="this.style.visibility='hidden'"></a>
     <div class="body">
       <span class="brand">${esc(p.brand)}</span>
-      <h3><a href="product.html?id=${p.id}">${esc(p.name)}</a></h3>
+      <h3><a href="product.html?id=${p.id}" title="${esc(p.name)}">${esc(p.name)}</a></h3>
       <div class="price"><b>${money(p.price)}</b><span>/ قطعة</span></div>
       <button class="add" data-add="${p.id}">أضف للسلة</button>
     </div>
