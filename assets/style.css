@@ -63,6 +63,14 @@ header.site{background:#fff;border-bottom:1px solid var(--line);position:sticky;
 .badge{position:absolute;top:2px;left:2px;background:var(--accent);color:#fff;font-size:11px;font-weight:800;
   min-width:19px;height:19px;border-radius:10px;display:grid;place-items:center;padding:0 5px}
 @media(max-width:900px){.act span.lbl{display:none}.headbar{height:66px;gap:10px}.logo{font-size:18px}.logo .mark{width:36px;height:36px;font-size:16px}}
+@media(max-width:760px){
+  .headbar{flex-wrap:wrap;height:auto;padding:10px 0 12px;gap:8px 10px}
+  .logo{font-size:19px}
+  .headacts{margin-right:auto;margin-left:0}
+  .searchbox{order:3;flex-basis:100%;height:44px}
+  .searchbox button{padding:0 16px}
+  .hero .art .chip.c1{top:0;right:0}
+}
 
 nav.cats{background:#fff;border-bottom:1px solid var(--line)}
 nav.cats .container{display:flex;gap:6px;overflow-x:auto;scrollbar-width:none}
