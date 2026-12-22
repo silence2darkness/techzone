@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>إتمام الطلب | تك زون</title>
-<link rel="stylesheet" href="assets/style.css?v=20261222b">
+<link rel="stylesheet" href="assets/style.css?v=20261222c">
 <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><rect width='100' height='100' rx='22' fill='%231e5eff'/><text x='50' y='68' font-size='46' font-family='Arial' font-weight='bold' fill='white' text-anchor='middle'>TZ</text></svg>">
 </head>
 <body data-page="all">
@@ -14,8 +14,8 @@
   <div class="two" id="wrap"></div>
 </main>
 <footer class="site" id="site-footer"></footer>
-<script src="assets/data.js?v=20261222b"></script>
-<script src="assets/app.js?v=20261222b"></script>
+<script src="assets/data.js?v=20261222c"></script>
+<script src="assets/app.js?v=20261222c"></script>
 <script>
 const GOVS = ['القاهرة','الجيزة','الإسكندرية','الدقهلية','الشرقية','القليوبية','المنوفية','الغربية','كفر الشيخ','البحيرة','دمياط','بورسعيد','الإسماعيلية','السويس','شمال سيناء','جنوب سيناء','بني سويف','الفيوم','المنيا','أسيوط','سوهاج','قنا','الأقصر','أسوان','البحر الأحمر','الوادي الجديد','مطروح'];
 
@@ -34,7 +34,11 @@ function summaryHTML() {
 
 function renderSuccess(order) {
   $('#wrap').innerHTML = `<section class="panel" style="grid-column:1/-1;max-width:760px;margin:0 auto">
-    <div class="okbox">✅ تم تسجيل طلبك بنجاح — رقم الطلب: <b>${order.code}</b></div>
+    <div class="okbox">✅ تم تسجيل طلبك بنجاح
+      <div style="margin-top:10px;font-size:13px;font-weight:600">احتفظ برقم الطلب ده</div>
+      <div style="font-size:26px;font-weight:900;letter-spacing:1px;margin:2px 0 6px">${order.code}</div>
+      <div style="font-size:15px;font-weight:800">الإجمالي: ${money(order.total)}</div>
+    </div>
     <h3>تفاصيل الطلب</h3>
     <div class="srow"><span>الاسم</span><span>${esc(order.name)}</span></div>
     <div class="srow"><span>الموبايل</span><span>${esc(order.phone)}</span></div>
@@ -44,7 +48,12 @@ function renderSuccess(order) {
     <div class="srow total"><span>الإجمالي</span><span>${money(order.total)}</span></div>
     <p style="font-size:13px;color:#667085">هنتواصل معاك على ${esc(order.phone)} لتأكيد الطلب وميعاد التوصيل.</p>
     ${order.cloud ? '' : '<div class="notice" style="margin-bottom:12px">الطلب محفوظ على الجهاز ده ولسه مش متزامن مع السيرفر — هيظهر في «طلباتي» على نفس الجهاز، ولو عندك حساب على السيرفر هيتزامن أول ما النت يرجع.</div>'}
-    <div style="display:flex;gap:10px;flex-wrap:wrap">
+    ${order.guest ? `<div class="panel" style="background:#f5f8ff;border-color:#c3d3f7;margin-top:6px">
+      <b style="font-size:14px">تحب تحتفظ بطلباتك؟</b>
+      <p style="font-size:13px;color:#475467;margin:6px 0 12px">اعمل حساب بإيميلك في دقيقة، وهتلاقي الطلبات الجاية في «طلباتي» من أي جهاز.</p>
+      <a class="btn primary" href="account.html#register">إنشاء حساب</a>
+    </div>` : ''}
+    <div style="display:flex;gap:10px;flex-wrap:wrap;margin-top:14px">
       <a class="btn primary" href="account.html#orders">طلباتي</a>
       <a class="btn line" href="shop.html">متابعة التسوّق</a>
     </div>
@@ -62,25 +71,14 @@ document.addEventListener('DOMContentLoaded', async () => {
       <div style="margin-top:14px"><a class="btn primary" href="shop.html">تسوّق دلوقتي</a></div></div>`;
     return;
   }
-  if (!user) {
-    $('#wrap').innerHTML = `<section class="panel" style="grid-column:1/-1;max-width:640px;margin:0 auto">
-      <h3>محتاج تسجل دخول الأول</h3>
-      <p style="color:#475467;font-size:14px">عشان نقدر نحفظ طلبك وتتابعه، سجّل حساب جديد أو ادخل بحسابك — دقيقة واحدة.</p>
-      <div style="display:flex;gap:10px;flex-wrap:wrap">
-        <a class="btn primary" href="account.html?next=checkout.html#register">إنشاء حساب</a>
-        <a class="btn line" href="account.html?next=checkout.html">تسجيل الدخول</a>
-      </div>
-    </section>` + `<aside class="panel">${summaryHTML()}</aside>`;
-    return;
-  }
-
   $('#wrap').innerHTML = `
     <section class="panel">
       <h3>بيانات التوصيل</h3>
+      ${user ? '' : '<div class="notice" style="margin-bottom:14px">بتشتري من غير حساب — كمّل عادي. لو عايز تحتفظ بطلباتك وتشوفها من أي جهاز، اعمل حساب بعد ما تخلص الطلب.</div>'}
       <form id="orderForm" novalidate>
         <div class="f2">
-          <div class="field"><label for="name">الاسم بالكامل</label><input id="name" value="${esc(user.name)}" required></div>
-          <div class="field"><label for="phone">رقم الموبايل</label><input id="phone" value="${esc(user.phone)}" inputmode="tel" required><small>11 رقم يبدأ بـ01</small></div>
+          <div class="field"><label for="name">الاسم بالكامل</label><input id="name" value="${esc(user ? user.name : '')}" required></div>
+          <div class="field"><label for="phone">رقم الموبايل</label><input id="phone" value="${esc(user ? (user.phone || '') : '')}" inputmode="tel" required><small>11 رقم يبدأ بـ01</small></div>
         </div>
         <div class="f2">
           <div class="field"><label for="gov">المحافظة</label>
@@ -117,6 +115,7 @@ document.addEventListener('DOMContentLoaded', async () => {
     const btn = $('#orderForm button[type=submit]');
     if (btn) { btn.disabled = true; btn.textContent = 'بنسجّل الطلب…'; }
     const order = await Orders.create({
+      guest: !user,
       name, phone, gov, city, address: addr + ' — ' + city, notes, pay,
       items, subtotal: Cart.subtotal(), shipping: Cart.shipping(), total: Cart.total()
     });

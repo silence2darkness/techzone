@@ -211,16 +211,17 @@ const Orders = {
     order.at = new Date().toISOString();
     order.status = order.status || 'قيد المراجعة';
     order.cloud = false;
-    if (DB.online && DB.client && DB.session) {
+    if (DB.online && DB.client) {
       try {
         const row = {
-          code: order.code, user_id: DB.session.user.id,
+          code: order.code,
           name: order.name, phone: order.phone,
           governorate: order.gov, city: order.city, address: order.address,
           notes: order.notes, payment: order.pay,
           items: order.items, subtotal: order.subtotal,
           shipping: order.shipping, total: order.total
         };
+        if (DB.session) row.user_id = DB.session.user.id; /* guests: no user_id, same table */
         const { error } = await DB.client.from('orders').insert(row);
         if (!error) order.cloud = true; else order.syncError = error.message;
       } catch (e) { order.syncError = e.message; }
