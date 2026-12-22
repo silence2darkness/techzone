@@ -1,0 +1,67 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>سلة المشتريات | تك زون</title>
+<link rel="stylesheet" href="assets/style.css">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><rect width='100' height='100' rx='22' fill='%231e5eff'/><text x='50' y='68' font-size='46' font-family='Arial' font-weight='bold' fill='white' text-anchor='middle'>TZ</text></svg>">
+</head>
+<body data-page="all">
+<header class="site" id="site-header"></header>
+<main class="container">
+  <div class="crumbs"><a href="index.html">الرئيسية</a> / <span>سلة المشتريات</span></div>
+  <div class="two">
+    <section class="panel" id="cartPanel"></section>
+    <aside class="panel" id="summaryPanel"></aside>
+  </div>
+</main>
+<footer class="site" id="site-footer"></footer>
+<script src="assets/data.js"></script>
+<script src="assets/app.js"></script>
+<script>
+function render() {
+  const lines = Cart.lines();
+  if (!lines.length) {
+    $('#cartPanel').innerHTML = `<div class="empty"><b>السلة فاضية</b>لسه مفيش منتجات في السلة.
+      <div style="margin-top:14px"><a class="btn primary" href="shop.html">ابدأ التسوّق</a></div></div>`;
+    $('#summaryPanel').innerHTML = `<h3>ملخص الطلب</h3><div class="srow"><span>الإجمالي</span><span>0 ج.م</span></div>`;
+    return;
+  }
+  $('#cartPanel').innerHTML = `<h3>السلة (${Cart.count()} قطعة)</h3>` + lines.map(l => `
+    <div class="citem">
+      <a href="product.html?id=${l.p.id}"><img src="${l.p.img}" alt=""></a>
+      <div>
+        <h4><a href="product.html?id=${l.p.id}">${esc(l.p.name)}</a></h4>
+        <div class="cprice">${money(l.p.price)}</div>
+        <div style="display:flex;gap:10px;align-items:center;margin-top:8px">
+          <div class="qty" style="transform:scale(.88);transform-origin:right">
+            <button data-dec="${l.p.id}">−</button>
+            <input value="${l.qty}" readonly>
+            <button data-inc="${l.p.id}">+</button>
+          </div>
+          <button class="rm" data-rm="${l.p.id}">حذف</button>
+        </div>
+      </div>
+      <div style="text-align:left"><b>${money(l.total)}</b></div>
+    </div>`).join('');
+
+  const sub = Cart.subtotal(), ship = Cart.shipping();
+  $('#summaryPanel').innerHTML = `
+    <h3>ملخص الطلب</h3>
+    <div class="srow"><span>إجمالي المنتجات</span><span>${money(sub)}</span></div>
+    <div class="srow"><span>الشحن</span><span>${ship === 0 ? '<b style="color:#12b76a">مجاني</b>' : money(ship)}</span></div>
+    ${sub < SHIPPING.freeFrom ? `<div class="notice" style="font-size:12.5px">الشحن مجاني للطلبات فوق ${money(SHIPPING.freeFrom)} — باقي ${money(SHIPPING.freeFrom - sub)}.</div>` : ''}
+    <div class="srow total"><span>الإجمالي</span><span>${money(Cart.total())}</span></div>
+    <a class="btn primary block" style="margin-top:14px" href="checkout.html">إتمام الطلب</a>
+    <a class="btn line block" style="margin-top:10px" href="shop.html">متابعة التسوّق</a>
+    <p style="font-size:12px;color:#667085;margin:12px 0 0">الدفع عند الاستلام متاح لكل المحافظات.</p>`;
+
+  $$('[data-inc]').forEach(b => b.onclick = () => { const l = Cart.items()[b.dataset.inc]; Cart.setQty(b.dataset.inc, l + 1); render(); });
+  $$('[data-dec]').forEach(b => b.onclick = () => { const l = Cart.items()[b.dataset.dec]; Cart.setQty(b.dataset.dec, l - 1); render(); });
+  $$('[data-rm]').forEach(b => b.onclick = () => { Cart.remove(b.dataset.rm); render(); });
+}
+document.addEventListener('DOMContentLoaded', render);
+</script>
+</body>
+</html>

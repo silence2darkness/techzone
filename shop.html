@@ -1,0 +1,166 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>كل المنتجات | تك زون</title>
+<meta name="description" content="ابحث وفلتر في كل منتجات تك زون: لابتوبات، كروت شاشة، معالجات، رامات، تخزين، شاشات وأطراف الكمبيوتر.">
+<link rel="stylesheet" href="assets/style.css">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><rect width='100' height='100' rx='22' fill='%231e5eff'/><text x='50' y='68' font-size='46' font-family='Arial' font-weight='bold' fill='white' text-anchor='middle'>TZ</text></svg>">
+</head>
+<body data-page="all">
+<header class="site" id="site-header"></header>
+
+<main class="container">
+  <div class="crumbs"><a href="index.html">الرئيسية</a> / <span id="crumb">كل المنتجات</span></div>
+  <div class="shop">
+    <aside class="filters" id="filters">
+      <h4>تصفية النتائج</h4>
+      <div class="fgroup">
+        <h4 style="font-size:13.5px;margin-bottom:8px">القسم</h4>
+        <div id="fcat"></div>
+      </div>
+      <div class="fgroup">
+        <h4 style="font-size:13.5px;margin-bottom:8px">السعر (ج.م)</h4>
+        <div class="pricerow">
+          <input type="number" id="fmin" placeholder="من" inputmode="numeric">
+          <span style="color:#98a2b3">—</span>
+          <input type="number" id="fmax" placeholder="إلى" inputmode="numeric">
+        </div>
+        <div class="chips" id="fpricechips">
+          <button class="chipbtn" data-min="0" data-max="3000">أقل من 3,000</button>
+          <button class="chipbtn" data-min="3000" data-max="10000">3,000 — 10,000</button>
+          <button class="chipbtn" data-min="10000" data-max="30000">10,000 — 30,000</button>
+          <button class="chipbtn" data-min="30000" data-max="70000">30,000 — 70,000</button>
+          <button class="chipbtn" data-min="70000" data-max="999999">أكثر من 70,000</button>
+        </div>
+      </div>
+      <div class="fgroup">
+        <h4 style="font-size:13.5px;margin-bottom:8px">الماركة</h4>
+        <div id="fbrand"></div>
+      </div>
+      <button class="btn line block" id="freset" style="margin-top:6px">مسح الفلاتر</button>
+    </aside>
+
+    <section>
+      <div class="toolbar">
+        <span class="res" id="res">—</span>
+        <div style="display:flex;gap:10px;align-items:center">
+          <label for="fsort" style="font-size:13px;color:#667085;font-weight:700">ترتيب:</label>
+          <select id="fsort">
+            <option value="">الأنسب</option>
+            <option value="price-asc">الأرخص أولًا</option>
+            <option value="price-desc">الأغلى أولًا</option>
+            <option value="name">الاسم (أ - ي)</option>
+          </select>
+        </div>
+      </div>
+      <div class="grid" id="results"></div>
+      <div id="noresults" class="empty hide">
+        <b>مفيش نتائج مطابقة</b>
+        جرّب كلمة بحث تانية أو امسح الفلاتر.
+      </div>
+    </section>
+  </div>
+</main>
+
+<footer class="site" id="site-footer"></footer>
+<script src="assets/data.js"></script>
+<script src="assets/app.js"></script>
+<script>
+const params = new URLSearchParams(location.search);
+const state = {
+  q: (params.get('q') || '').trim(),
+  cats: params.get('cat') ? [params.get('cat')] : [],
+  brands: params.get('brand') ? [params.get('brand')] : [],
+  min: params.get('min') ? Number(params.get('min')) : null,
+  max: params.get('max') ? Number(params.get('max')) : null,
+  sort: params.get('sort') || ''
+};
+
+function counts(list, key) {
+  const m = {};
+  list.forEach(p => { m[p[key]] = (m[p[key]] || 0) + 1; });
+  return m;
+}
+
+function buildFilters() {
+  const catCount = counts(PRODUCTS, 'cat');
+  $('#fcat').innerHTML = CATEGORIES.map(c =>
+    `<label><input type="checkbox" value="${c.id}" class="fcat" ${state.cats.includes(c.id) ? 'checked' : ''}>
+      ${c.name}<span class="cnt">${catCount[c.id] || 0}</span></label>`).join('');
+
+  const brandCount = counts(PRODUCTS, 'brand');
+  const brands = Object.keys(brandCount).sort((a, b) => brandCount[b] - brandCount[a]);
+  $('#fbrand').innerHTML = brands.map(b =>
+    `<label><input type="checkbox" value="${b}" class="fbrand" ${state.brands.includes(b) ? 'checked' : ''}>
+      ${b}<span class="cnt">${brandCount[b]}</span></label>`).join('');
+
+  $('#fmin').value = state.min ?? '';
+  $('#fmax').value = state.max ?? '';
+  $('#fsort').value = state.sort;
+}
+
+function apply() {
+  let list = PRODUCTS.slice();
+  if (state.q) {
+    const q = state.q.toLowerCase();
+    list = list.filter(p => (p.name + ' ' + p.brand + ' ' + p.desc + ' ' + p.specs.join(' ') + ' ' + catName(p.cat)).toLowerCase().includes(q));
+  }
+  if (state.cats.length) list = list.filter(p => state.cats.includes(p.cat));
+  if (state.brands.length) list = list.filter(p => state.brands.includes(p.brand));
+  if (state.min != null) list = list.filter(p => p.price >= state.min);
+  if (state.max != null) list = list.filter(p => p.price <= state.max);
+  if (state.sort === 'price-asc') list.sort((a, b) => a.price - b.price);
+  if (state.sort === 'price-desc') list.sort((a, b) => b.price - a.price);
+  if (state.sort === 'name') list.sort((a, b) => a.name.localeCompare(b.name, 'ar'));
+
+  $('#results').innerHTML = list.map(cardHTML).join('');
+  bindAddButtons($('#results'));
+  $('#noresults').classList.toggle('hide', list.length > 0);
+  $('#res').textContent = list.length + ' منتج' + (state.q ? ' للبحث عن "' + state.q + '"' : '');
+  const title = state.cats.length === 1 ? catName(state.cats[0]) : (state.q ? 'نتائج البحث' : 'كل المنتجات');
+  $('#crumb').textContent = title;
+  document.title = title + ' | تك زون';
+
+  const p = new URLSearchParams();
+  if (state.q) p.set('q', state.q);
+  if (state.cats.length) p.set('cat', state.cats.join(','));
+  if (state.brands.length) p.set('brand', state.brands.join(','));
+  if (state.min != null) p.set('min', state.min);
+  if (state.max != null) p.set('max', state.max);
+  if (state.sort) p.set('sort', state.sort);
+  history.replaceState(null, '', 'shop.html' + (p.toString() ? '?' + p.toString() : ''));
+}
+
+document.addEventListener('DOMContentLoaded', () => {
+  buildFilters();
+  apply();
+
+  document.addEventListener('change', e => {
+    if (e.target.classList.contains('fcat')) {
+      state.cats = $$('.fcat').filter(x => x.checked).map(x => x.value);
+      apply();
+    }
+    if (e.target.classList.contains('fbrand')) {
+      state.brands = $$('.fbrand').filter(x => x.checked).map(x => x.value);
+      apply();
+    }
+    if (e.target.id === 'fsort') { state.sort = e.target.value; apply(); }
+  });
+  $('#fmin').oninput = e => { state.min = e.target.value === '' ? null : Number(e.target.value); apply(); };
+  $('#fmax').oninput = e => { state.max = e.target.value === '' ? null : Number(e.target.value); apply(); };
+  $$('#fpricechips .chipbtn').forEach(b => b.onclick = () => {
+    state.min = Number(b.dataset.min); state.max = Number(b.dataset.max);
+    $('#fmin').value = state.min; $('#fmax').value = state.max;
+    $$('#fpricechips .chipbtn').forEach(x => x.classList.remove('on'));
+    b.classList.add('on'); apply();
+  });
+  $('#freset').onclick = () => {
+    state.q = ''; state.cats = []; state.brands = []; state.min = null; state.max = null; state.sort = '';
+    buildFilters(); $$('#fpricechips .chipbtn').forEach(x => x.classList.remove('on')); apply();
+  };
+});
+</script>
+</body>
+</html>

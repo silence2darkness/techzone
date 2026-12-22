@@ -1,0 +1,116 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>حسابي | تك زون</title>
+<link rel="stylesheet" href="assets/style.css">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><rect width='100' height='100' rx='22' fill='%231e5eff'/><text x='50' y='68' font-size='46' font-family='Arial' font-weight='bold' fill='white' text-anchor='middle'>TZ</text></svg>">
+</head>
+<body data-page="all">
+<header class="site" id="site-header"></header>
+<main class="container">
+  <div class="crumbs"><a href="index.html">الرئيسية</a> / <span>حسابي</span></div>
+  <div class="two" id="wrap" style="grid-template-columns:1fr 380px"></div>
+</main>
+<footer class="site" id="site-footer"></footer>
+<script src="assets/data.js"></script>
+<script src="assets/app.js"></script>
+<script>
+const nextUrl = new URLSearchParams(location.search).get('next') || '';
+const goNext = () => { if (nextUrl) location.href = nextUrl; else renderLoggedIn(); };
+
+function ordersHTML(phone) {
+  const list = Orders.forUser(phone);
+  if (!list.length) return `<div class="empty" style="padding:30px"><b>مفيش طلبات لسه</b>أول ما تطلب حاجة هتلاقيها هنا.</div>`;
+  return list.map(o => `<div class="order">
+    <div class="oh"><span class="code">طلب ${o.code}</span><span class="st">${o.status}</span></div>
+    <div class="ol">${new Date(o.at).toLocaleDateString('ar-EG', { day: 'numeric', month: 'long', year: 'numeric' })} — ${o.items.length} منتج — <b>${money(o.total)}</b></div>
+    <div class="ol" style="margin-top:6px;color:#98a2b3">${o.items.map(i => esc(i.name.slice(0, 40)) + ' × ' + i.qty).join(' • ')}</div>
+    <div class="ol" style="margin-top:4px">الدفع: ${esc(o.pay)} — التوصيل: ${esc(o.address)}</div>
+  </div>`).join('');
+}
+
+function renderLoggedIn() {
+  const u = Auth.current();
+  if (!u) return renderAuth('login');
+  $('#wrap').innerHTML = `
+    <section class="panel">
+      <h3>أهلاً ${esc(u.name)} 👋</h3>
+      <div class="srow"><span>الاسم</span><span>${esc(u.name)}</span></div>
+      <div class="srow"><span>الموبايل</span><span>${esc(u.phone)}</span></div>
+      <div class="srow"><span>الإيميل</span><span>${esc(u.email || '—')}</span></div>
+      <div style="display:flex;gap:10px;margin-top:14px;flex-wrap:wrap">
+        <a class="btn primary" href="shop.html">تسوّق تاني</a>
+        <button class="btn line" id="logout">تسجيل الخروج</button>
+      </div>
+      <h3 style="margin-top:26px" id="orders">طلباتي</h3>
+      ${ordersHTML(u.phone)}
+    </section>
+    <aside class="panel">
+      <h3>ملخص الحساب</h3>
+      <div class="srow"><span>عدد الطلبات</span><span>${Orders.forUser(u.phone).length}</span></div>
+      <div class="srow"><span>إجمالي المشتريات</span><span>${money(Orders.forUser(u.phone).reduce((a, o) => a + o.total, 0))}</span></div>
+      <div class="srow"><span>السلة الحالية</span><span>${Cart.count()} قطعة</span></div>
+      <a class="btn line block" style="margin-top:12px" href="cart.html">عرض السلة</a>
+    </aside>`;
+  $('#logout').onclick = () => { Auth.logout(); renderAuth('login'); };
+}
+
+function renderAuth(tab) {
+  $('#wrap').innerHTML = `
+    <section class="panel" style="max-width:560px">
+      <div class="authtabs">
+        <button id="tabLogin" class="${tab === 'login' ? 'on' : ''}">تسجيل الدخول</button>
+        <button id="tabReg" class="${tab === 'register' ? 'on' : ''}">حساب جديد</button>
+      </div>
+      <div id="loginForm" class="${tab === 'login' ? '' : 'hide'}">
+        <div class="field"><label>رقم الموبايل</label><input id="lphone" inputmode="tel" placeholder="01xxxxxxxxx"></div>
+        <div class="field"><label>كلمة السر</label><input id="lpass" type="password" placeholder="••••••••"></div>
+        <button class="btn primary block" id="doLogin">دخول</button>
+      </div>
+      <div id="regForm" class="${tab === 'register' ? '' : 'hide'}">
+        <div class="field"><label>الاسم بالكامل</label><input id="rname" placeholder="مثال: عمر عبد الرحمن"></div>
+        <div class="field"><label>رقم الموبايل</label><input id="rphone" inputmode="tel" placeholder="01xxxxxxxxx"></div>
+        <div class="field"><label>الإيميل (اختياري)</label><input id="remail" inputmode="email" placeholder="you@mail.com"></div>
+        <div class="field"><label>كلمة السر</label><input id="rpass" type="password" placeholder="6 حروف على الأقل"></div>
+        <button class="btn primary block" id="doReg">إنشاء الحساب</button>
+      </div>
+      <p style="font-size:11.5px;color:#98a2b3;margin:12px 0 0">نسخة تجريبية: الحساب محفوظ على جهازك بس (مفيش سيرفر لحد دلوقتي).</p>
+    </section>
+    <aside class="panel">
+      <h3>ليه تعمل حساب؟</h3>
+      <div class="srow"><span>متابعة الطلبات</span><span>✔</span></div>
+      <div class="srow"><span>حفظ بيانات التوصيل</span><span>✔</span></div>
+      <div class="srow"><span>عروض على المنتجات</span><span>✔</span></div>
+      <a class="btn line block" style="margin-top:12px" href="shop.html">تسوّق من غير حساب</a>
+    </aside>`;
+
+  $('#tabLogin').onclick = () => renderAuth('login');
+  $('#tabReg').onclick = () => renderAuth('register');
+
+  $('#doLogin').onclick = async () => {
+    const phone = $('#lphone').value.trim(), pass = $('#lpass').value;
+    if (!/^01[0-9]{9}$/.test(phone)) return toast('رقم الموبايل مش صحيح');
+    if (!pass) return toast('اكتب كلمة السر');
+    try { await Auth.login(phone, pass); toast('أهلاً بيك تاني 👋'); goNext(); }
+    catch (err) { toast(err.message); }
+  };
+  $('#doReg').onclick = async () => {
+    const name = $('#rname').value.trim(), phone = $('#rphone').value.trim();
+    const email = $('#remail').value.trim(), pass = $('#rpass').value;
+    if (name.length < 3) return toast('اكتب الاسم بالكامل');
+    if (!/^01[0-9]{9}$/.test(phone)) return toast('رقم الموبايل مش صحيح (11 رقم يبدأ بـ01)');
+    if (pass.length < 6) return toast('كلمة السر لازم 6 حروف على الأقل');
+    try { await Auth.register({ name, phone, email, pass }); toast('تم إنشاء الحساب ✅'); goNext(); }
+    catch (err) { toast(err.message); }
+  };
+}
+
+document.addEventListener('DOMContentLoaded', () => {
+  const u = Auth.current();
+  if (u) renderLoggedIn(); else renderAuth(location.hash === '#register' ? 'register' : 'login');
+});
+</script>
+</body>
+</html>

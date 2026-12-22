@@ -1,0 +1,126 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>إتمام الطلب | تك زون</title>
+<link rel="stylesheet" href="assets/style.css">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><rect width='100' height='100' rx='22' fill='%231e5eff'/><text x='50' y='68' font-size='46' font-family='Arial' font-weight='bold' fill='white' text-anchor='middle'>TZ</text></svg>">
+</head>
+<body data-page="all">
+<header class="site" id="site-header"></header>
+<main class="container">
+  <div class="crumbs"><a href="index.html">الرئيسية</a> / <a href="cart.html">السلة</a> / <span>إتمام الطلب</span></div>
+  <div class="two" id="wrap"></div>
+</main>
+<footer class="site" id="site-footer"></footer>
+<script src="assets/data.js"></script>
+<script src="assets/app.js"></script>
+<script>
+const GOVS = ['القاهرة','الجيزة','الإسكندرية','الدقهلية','الشرقية','القليوبية','المنوفية','الغربية','كفر الشيخ','البحيرة','دمياط','بورسعيد','الإسماعيلية','السويس','شمال سيناء','جنوب سيناء','بني سويف','الفيوم','المنيا','أسيوط','سوهاج','قنا','الأقصر','أسوان','البحر الأحمر','الوادي الجديد','مطروح'];
+
+function summaryHTML() {
+  const lines = Cart.lines();
+  return `<h3>ملخص الطلب</h3>` + lines.map(l => `
+    <div style="display:flex;gap:10px;align-items:center;padding:9px 0;border-bottom:1px solid #e6e9f0">
+      <img src="${l.p.img}" style="width:52px;height:52px;object-fit:contain;background:#f5f7fb;border-radius:9px;padding:4px" alt="">
+      <div style="flex:1;font-size:13px;line-height:1.5">${esc(l.p.name)}<div style="color:#667085;font-size:12px">${l.qty} × ${money(l.p.price)}</div></div>
+      <b style="font-size:13.5px">${money(l.total)}</b>
+    </div>`).join('') + `
+    <div class="srow" style="margin-top:10px"><span>إجمالي المنتجات</span><span>${money(Cart.subtotal())}</span></div>
+    <div class="srow"><span>الشحن</span><span>${Cart.shipping() === 0 ? '<b style="color:#12b76a">مجاني</b>' : money(Cart.shipping())}</span></div>
+    <div class="srow total"><span>الإجمالي</span><span>${money(Cart.total())}</span></div>`;
+}
+
+function renderSuccess(order) {
+  $('#wrap').innerHTML = `<section class="panel" style="grid-column:1/-1;max-width:760px;margin:0 auto">
+    <div class="okbox">✅ تم تسجيل طلبك بنجاح — رقم الطلب: <b>${order.code}</b></div>
+    <h3>تفاصيل الطلب</h3>
+    <div class="srow"><span>الاسم</span><span>${esc(order.name)}</span></div>
+    <div class="srow"><span>الموبايل</span><span>${esc(order.phone)}</span></div>
+    <div class="srow"><span>العنوان</span><span>${esc(order.address)} — ${esc(order.gov)}</span></div>
+    <div class="srow"><span>طريقة الدفع</span><span>${esc(order.pay)}</span></div>
+    <div class="srow"><span>عدد المنتجات</span><span>${order.items.length} منتج</span></div>
+    <div class="srow total"><span>الإجمالي</span><span>${money(order.total)}</span></div>
+    <p style="font-size:13px;color:#667085">هنتواصل معاك على ${esc(order.phone)} لتأكيد الطلب وميعاد التوصيل.</p>
+    <div style="display:flex;gap:10px;flex-wrap:wrap">
+      <a class="btn primary" href="account.html#orders">طلباتي</a>
+      <a class="btn line" href="shop.html">متابعة التسوّق</a>
+    </div>
+  </section>`;
+}
+
+document.addEventListener('DOMContentLoaded', () => {
+  const doneCode = new URLSearchParams(location.search).get('done');
+  if (doneCode) { const o = Orders.byCode(doneCode); if (o) { renderSuccess(o); return; } }
+
+  const user = Auth.current();
+  if (!Cart.lines().length) {
+    $('#wrap').innerHTML = `<div class="empty" style="grid-column:1/-1"><b>السلة فاضية</b>ضيف منتجات الأول وبعدين كمّل الطلب.
+      <div style="margin-top:14px"><a class="btn primary" href="shop.html">تسوّق دلوقتي</a></div></div>`;
+    return;
+  }
+  if (!user) {
+    $('#wrap').innerHTML = `<section class="panel" style="grid-column:1/-1;max-width:640px;margin:0 auto">
+      <h3>محتاج تسجل دخول الأول</h3>
+      <p style="color:#475467;font-size:14px">عشان نقدر نحفظ طلبك وتتابعه، سجّل حساب جديد أو ادخل بحسابك — دقيقة واحدة.</p>
+      <div style="display:flex;gap:10px;flex-wrap:wrap">
+        <a class="btn primary" href="account.html?next=checkout.html#register">إنشاء حساب</a>
+        <a class="btn line" href="account.html?next=checkout.html">تسجيل الدخول</a>
+      </div>
+    </section>` + `<aside class="panel">${summaryHTML()}</aside>`;
+    return;
+  }
+
+  $('#wrap').innerHTML = `
+    <section class="panel">
+      <h3>بيانات التوصيل</h3>
+      <form id="orderForm" novalidate>
+        <div class="f2">
+          <div class="field"><label for="name">الاسم بالكامل</label><input id="name" value="${esc(user.name)}" required></div>
+          <div class="field"><label for="phone">رقم الموبايل</label><input id="phone" value="${esc(user.phone)}" inputmode="tel" required><small>11 رقم يبدأ بـ01</small></div>
+        </div>
+        <div class="f2">
+          <div class="field"><label for="gov">المحافظة</label>
+            <select id="gov" required>${GOVS.map(g => `<option>${g}</option>`).join('')}</select></div>
+          <div class="field"><label for="city">المدينة / المركز</label><input id="city" placeholder="مثال: منيا القمح" required></div>
+        </div>
+        <div class="field"><label for="addr">العنوان بالتفصيل</label><input id="addr" placeholder="الشارع، رقم العمارة، علامة مميزة" required></div>
+        <div class="field"><label for="notes">ملاحظات (اختياري)</label><textarea id="notes" rows="2" placeholder="وقت التوصيل المناسب..."></textarea></div>
+        <h3 style="margin-top:20px">طريقة الدفع</h3>
+        <div class="payopts">
+          <label class="payopt on"><input type="radio" name="pay" value="الدفع عند الاستلام" checked> الدفع عند الاستلام <small>تدفع للمندوب لما يوصلك الطلب</small></label>
+          <label class="payopt"><input type="radio" name="pay" value="إنستاباي"> إنستاباي <small>تحويل على رقم المتجر، وتبعتلنا صورة التحويل</small></label>
+          <label class="payopt"><input type="radio" name="pay" value="فودافون كاش"> فودافون كاش <small>تحويل على محفظة المتجر قبل الشحن</small></label>
+        </div>
+        <button class="btn primary block" style="margin-top:18px" type="submit">تأكيد الطلب — ${money(Cart.total())}</button>
+        <p style="font-size:11.5px;color:#98a2b3;margin:10px 0 0">نسخة تجريبية: مفيش دفع حقيقي، والطلب بيتحفظ على جهازك.</p>
+      </form>
+    </section>
+    <aside class="panel">${summaryHTML()}</aside>`;
+
+  $$('.payopt').forEach(l => l.onclick = () => { $$('.payopt').forEach(x => x.classList.remove('on')); l.classList.add('on'); });
+
+  $('#orderForm').onsubmit = e => {
+    e.preventDefault();
+    const name = $('#name').value.trim(), phone = $('#phone').value.trim();
+    const gov = $('#gov').value, city = $('#city').value.trim(), addr = $('#addr').value.trim();
+    const notes = $('#notes').value.trim();
+    const pay = document.querySelector('input[name=pay]:checked').value;
+    if (name.length < 3) return toast('اكتب الاسم بالكامل');
+    if (!/^01[0-9]{9}$/.test(phone)) return toast('رقم الموبايل مش صحيح (11 رقم يبدأ بـ01)');
+    if (!city) return toast('اكتب المدينة أو المركز');
+    if (addr.length < 6) return toast('اكتب العنوان بالتفصيل');
+    const items = Cart.lines().map(l => ({ id: l.p.id, name: l.p.name, price: l.p.price, qty: l.qty }));
+    const order = Orders.create({
+      name, phone, gov, city, address: addr + ' — ' + city, notes, pay,
+      items, subtotal: Cart.subtotal(), shipping: Cart.shipping(), total: Cart.total()
+    });
+    Cart.clear();
+    renderSuccess(order);
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  };
+});
+</script>
+</body>
+</html>
