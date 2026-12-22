@@ -35,6 +35,11 @@ const CATEGORIES=[
 "id": "peripherals",
 "name": "أطراف ومستلزمات",
 "icon": "keyboard"
+},
+{
+"id": "cases",
+"name": "كيسات الكمبيوتر",
+"icon": "case"
 }
 ];
 const PRODUCTS=[
@@ -820,5 +825,130 @@ const PRODUCTS=[
 ],
 "desc": "ماوس خفيف جدًا للاعبين، بطارية تدوم شهور وسويتشات تتغير بنفسك.",
 "img": "img/p51.jpg"
+},
+{
+"id": "p52",
+"name": "كيسة Antec C3 ARGB — Mid Tower",
+"brand": "Antec",
+"cat": "cases",
+"price": 3999,
+"specs": [
+"المقاس: Mid Tower",
+"الدعم: ATX / Micro-ATX / ITX",
+"الزجاج: مقسّى على الجنب",
+"المراوح: ARGB مدمجة",
+"تبريد سائل: حتى 360 مم"
+],
+"desc": "كيسة بزجاج مقسّى وإضاءة ARGB، من أكثر الكيسات انتشارًا في التجميعات المتوسطة.",
+"img": "img/p52.jpg"
+},
+{
+"id": "p53",
+"name": "كيسة Antec C5 Curve ARGB — منحنية",
+"brand": "Antec",
+"cat": "cases",
+"price": 4300,
+"specs": [
+"المقاس: Mid Tower",
+"الزجاج: منحني 270°",
+"الدعم: ATX / Micro-ATX / ITX",
+"المراوح: ARGB مدمجة"
+],
+"desc": "زجاج منحني يوري التجميعة كلها، مناسبة للتجميعات اللي بتتحط على المكتب.",
+"img": "img/p53.jpg"
+},
+{
+"id": "p54",
+"name": "كيسة MSI MPG Velox 100R — زجاج مقسّى",
+"brand": "MSI",
+"cat": "cases",
+"price": 4767,
+"specs": [
+"المقاس: Mid Tower",
+"الدعم: ATX",
+"الزجاج: مقسّى على الجنب",
+"المراوح: ARGB",
+"المنافذ: USB-C أمامي"
+],
+"desc": "كيسة MSI بتهوية جيدة وتصميم بسيط، مناسبة لتجميعة جيمنج متوسطة.",
+"img": "img/p54.jpg"
+},
+{
+"id": "p55",
+"name": "كيسة MSI MAG PANO 130R PZ — بانوراميك",
+"brand": "MSI",
+"cat": "cases",
+"price": 5295,
+"specs": [
+"المقاس: Mid Tower",
+"الزجاج: بانوراميك أمامي وجانبي",
+"الدعم: ATX",
+"المراوح: ARGB مدمجة",
+"تركيب الكارت: رأسي"
+],
+"desc": "تصميم بانوراميك بيوري كل القطع، مع دعم تركيب كارت الشاشة رأسيًا.",
+"img": "img/p55.jpg"
+},
+{
+"id": "p56",
+"name": "كيسة Antec C8 Curve Wood — Full Tower",
+"brand": "Antec",
+"cat": "cases",
+"price": 5999,
+"specs": [
+"المقاس: Full Tower",
+"الواجهة: خشب + زجاج منحني",
+"الدعم: E-ATX / ATX",
+"تبريد سائل: مساحة لرادياتير كبير"
+],
+"desc": "كيسة كبيرة بواجهة خشب، مناسبة للتجميعات الكبيرة والمشاريع اللي بتتصور.",
+"img": "img/p56.jpg"
+},
+{
+"id": "p57",
+"name": "كيسة NZXT H6 Flow RGB — Mid Tower",
+"brand": "NZXT",
+"cat": "cases",
+"price": 7425,
+"specs": [
+"المقاس: Mid Tower",
+"المراوح: 3 مراوح RGB مدمجة",
+"الزجاج: بانوراميك",
+"المنافذ: USB-C أمامي",
+"الدعم: ATX"
+],
+"desc": "من أشهر كيسات NZXT: تهوية قوية وشكل نضيف، ومرواح RGB جاهزة.",
+"img": "img/p57.jpg"
+},
+{
+"id": "p58",
+"name": "كيسة NZXT H9 Flow RGB — Mid Tower",
+"brand": "NZXT",
+"cat": "cases",
+"price": 11550,
+"specs": [
+"المقاس: Mid Tower",
+"المراوح: 4 مراوح RGB مدمجة",
+"الزجاج: بانوراميك مزدوج",
+"الدعم: ATX وBTF",
+"المنافذ: USB-C"
+],
+"desc": "نسخة أكبر من H6 بمساحة أوسع للتبريد والكروت الطويلة.",
+"img": "img/p58.jpg"
+},
+{
+"id": "p59",
+"name": "كيسة XIGMATEK Cubi II ARGB — Mid Tower",
+"brand": "XIGMATEK",
+"cat": "cases",
+"price": 3800,
+"specs": [
+"المقاس: Mid Tower",
+"الدعم: ATX / Micro-ATX / ITX",
+"الإضاءة: ARGB",
+"الواجهة: شبكية للتهوية"
+],
+"desc": "أرخص كيسة في القسم، بداية كويسة لأي تجميعة اقتصادية.",
+"img": "img/p59.jpg"
 }
 ];

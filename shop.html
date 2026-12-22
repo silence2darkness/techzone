@@ -45,7 +45,8 @@
     <section>
       <div class="toolbar">
         <span class="res" id="res">—</span>
-        <div style="display:flex;gap:10px;align-items:center">
+        <div style="display:flex;gap:10px;align-items:center;flex-wrap:wrap">
+          <button class="chipbtn hide" id="fclear" type="button">مسح الفلاتر ✕</button>
           <label for="fsort" style="font-size:13px;color:#667085;font-weight:700">ترتيب:</label>
           <select id="fsort">
             <option value="">الأنسب</option>
@@ -59,6 +60,7 @@
       <div id="noresults" class="empty hide">
         <b>مفيش نتائج مطابقة</b>
         جرّب كلمة بحث تانية أو امسح الفلاتر.
+        <div style="margin-top:14px"><button class="btn line" id="freset2" type="button">مسح كل الفلاتر</button></div>
       </div>
     </section>
   </div>
@@ -69,10 +71,11 @@
 <script src="assets/app.js"></script>
 <script>
 const params = new URLSearchParams(location.search);
+const listParam = k => (params.get(k) || '').split(',').map(s => s.trim()).filter(Boolean);
 const state = {
   q: (params.get('q') || '').trim(),
-  cats: params.get('cat') ? [params.get('cat')] : [],
-  brands: params.get('brand') ? [params.get('brand')] : [],
+  cats: listParam('cat'),
+  brands: listParam('brand'),
   min: params.get('min') ? Number(params.get('min')) : null,
   max: params.get('max') ? Number(params.get('max')) : null,
   sort: params.get('sort') || ''
@@ -118,6 +121,8 @@ function apply() {
   $('#results').innerHTML = list.map(cardHTML).join('');
   bindAddButtons($('#results'));
   $('#noresults').classList.toggle('hide', list.length > 0);
+  const anyFilter = !!state.q || state.cats.length > 0 || state.brands.length > 0 || state.min != null || state.max != null;
+  $('#fclear').classList.toggle('hide', !anyFilter);
   $('#res').textContent = list.length + ' منتج' + (state.q ? ' للبحث عن "' + state.q + '"' : '');
   const title = state.cats.length === 1 ? catName(state.cats[0]) : (state.q ? 'نتائج البحث' : 'كل المنتجات');
   $('#crumb').textContent = title;
@@ -133,8 +138,27 @@ function apply() {
   history.replaceState(null, '', 'shop.html' + (p.toString() ? '?' + p.toString() : ''));
 }
 
+function resetAll() {
+  state.q = ''; state.cats = []; state.brands = []; state.min = null; state.max = null; state.sort = '';
+  const sinp = $('.searchbox input'); if (sinp) sinp.value = '';
+  buildFilters();
+  $$('#fpricechips .chipbtn').forEach(x => x.classList.remove('on'));
+  apply();
+}
+
 document.addEventListener('DOMContentLoaded', () => {
   buildFilters();
+  // keep the header search box and the current filters in sync
+  const sform = $('.searchbox');
+  if (sform) {
+    const sinp = sform.querySelector('input');
+    sinp.value = state.q;
+    sform.addEventListener('submit', e => {
+      e.preventDefault();
+      state.q = sinp.value.trim();
+      apply();
+    });
+  }
   apply();
 
   document.addEventListener('change', e => {
@@ -156,10 +180,9 @@ document.addEventListener('DOMContentLoaded', () => {
     $$('#fpricechips .chipbtn').forEach(x => x.classList.remove('on'));
     b.classList.add('on'); apply();
   });
-  $('#freset').onclick = () => {
-    state.q = ''; state.cats = []; state.brands = []; state.min = null; state.max = null; state.sort = '';
-    buildFilters(); $$('#fpricechips .chipbtn').forEach(x => x.classList.remove('on')); apply();
-  };
+  $('#freset').onclick = resetAll;
+  $('#freset2').onclick = resetAll;
+  $('#fclear').onclick = resetAll;
 });
 </script>
 </body>

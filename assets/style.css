@@ -127,14 +127,14 @@ nav.cats a:hover,nav.cats a.on{color:var(--brand);border-bottom-color:var(--bran
 .section-head a{font-weight:800;color:var(--brand);font-size:14px;white-space:nowrap}
 
 /* category tiles */
-.catgrid{display:grid;grid-template-columns:repeat(7,1fr);gap:14px}
+.catgrid{display:grid;grid-template-columns:repeat(8,1fr);gap:12px}
 .cattile{background:#fff;border:1.5px solid var(--line);border-radius:var(--radius);padding:20px 12px;text-align:center;transition:.18s}
 .cattile:hover{border-color:var(--brand);transform:translateY(-3px);box-shadow:var(--shadow-lg)}
 .cattile .ico{width:52px;height:52px;margin:0 auto 10px;border-radius:14px;background:#eef3ff;display:grid;place-items:center}
 .cattile .ico svg{width:26px;height:26px;stroke:var(--brand);fill:none;stroke-width:1.7}
 .cattile b{font-size:13.5px;display:block}
 .cattile small{color:var(--muted);font-size:11.5px}
-@media(max-width:1000px){.catgrid{grid-template-columns:repeat(4,1fr)}}
+@media(max-width:1100px){.catgrid{grid-template-columns:repeat(4,1fr)}}
 @media(max-width:560px){.catgrid{grid-template-columns:repeat(2,1fr)}}
 
 /* ---------- product cards ---------- */
