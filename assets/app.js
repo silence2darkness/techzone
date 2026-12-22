@@ -56,6 +56,45 @@ const Cart = {
   total() { return Cart.subtotal() + Cart.shipping(); }
 };
 
+/* ---------- cloud backend (Supabase) ---------- */
+const CLOUD = {
+  url: 'https://aigawedopffkeudizotm.supabase.co',
+  key: 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImFpZ2F3ZWRvcGZma2V1ZGl6b3RtIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTc5MjkzODYsImV4cCI6MjExMzUwNTM4Nn0.ER_tS-DV5Y7DlxyteOvVzZTtuAKdo3UrBARLc5gF41M',
+  lib: 'https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js'
+};
+const DB = {
+  client: null, online: false, session: null, tried: false,
+  async init() {
+    if (this.tried) return this.online;
+    this.tried = true;
+    try {
+      if (!window.supabase) {
+        await new Promise((res, rej) => {
+          const sc = document.createElement('script');
+          sc.src = CLOUD.lib; sc.async = true; sc.onload = res; sc.onerror = rej;
+          document.head.appendChild(sc);
+        });
+      }
+      if (!window.supabase || !window.supabase.createClient) throw new Error('no lib');
+      this.client = window.supabase.createClient(CLOUD.url, CLOUD.key, { auth: { persistSession: true, autoRefreshToken: true } });
+      const { data } = await this.client.auth.getSession();
+      this.session = (data && data.session) || null;
+      this.online = true;
+    } catch (e) {
+      this.online = false; this.client = null; this.session = null;
+    }
+    return this.online;
+  },
+  async profile() {
+    if (!this.online || !this.client || !this.session) return null;
+    try {
+      const { data, error } = await this.client.from('profiles').select('full_name,phone').eq('id', this.session.user.id).maybeSingle();
+      if (error) return null;
+      return data || null;
+    } catch (e) { return null; }
+  }
+};
+
 /* ---------- auth ---------- */
 async function hashPass(txt) {
   try {
@@ -66,38 +105,143 @@ async function hashPass(txt) {
     return 'f' + Math.abs(h);
   }
 }
+
+function authError(msg) {
+  const m = String(msg || '');
+  if (/Invalid login credentials/i.test(m)) return 'الإيميل أو كلمة السر غلط.';
+  if (/Email not confirmed/i.test(m)) return 'لازم تأكد إيميلك الأول — افتح اللينك اللي بعتناه على إيميلك.';
+  if (/already registered|already been registered/i.test(m)) return 'الإيميل ده مسجّل قبل كده، جرّب تسجيل الدخول.';
+  if (/Password should be at least/i.test(m)) return 'كلمة السر قصيرة، لازم 6 حروف على الأقل.';
+  if (/rate limit|too many/i.test(m)) return 'محاولات كتير، استنى شوية وجرّب تاني.';
+  if (/Invalid email/i.test(m)) return 'الإيميل مش صحيح.';
+  return 'حصلت مشكلة: ' + m;
+}
+
 const Auth = {
+  /* local (offline) accounts kept as a fallback when the server can't be reached */
   users() { return store.get('tz_users', []); },
-  session() { return store.get('tz_session', null); },
-  current() { const s = Auth.session(); return s ? Auth.users().find(u => u.phone === s) || null : null; },
+  current() { return store.get('tz_user_cache', null); },
+  isCloud() { return !!(DB.online && DB.session); },
+  async init() {
+    await DB.init();
+    if (DB.online && DB.session) {
+      const u = DB.session.user;
+      const p = await DB.profile();
+      const meta = u.user_metadata || {};
+      const user = {
+        id: u.id, email: u.email,
+        name: (p && p.full_name) || meta.full_name || String(u.email || '').split('@')[0],
+        phone: (p && p.phone) || meta.phone || '',
+        cloud: true
+      };
+      store.set('tz_user_cache', user);
+      return user;
+    }
+    const ph = store.get('tz_session', null);
+    const local = ph ? Auth.users().find(x => x.phone === ph) : null;
+    if (local) { store.set('tz_user_cache', Object.assign({}, local, { cloud: false })); return Auth.current(); }
+    store.set('tz_user_cache', null);
+    return null;
+  },
   async register({ name, phone, email, pass }) {
+    if (DB.online) {
+      const { data, error } = await DB.client.auth.signUp({
+        email, password: pass,
+        options: { data: { full_name: name, phone } }
+      });
+      if (error) throw new Error(authError(error.message));
+      if (!data.session) return { pending: true, email };
+      DB.session = data.session;
+      const u = data.session.user;
+      store.set('tz_user_cache', { id: u.id, email: u.email, name, phone, cloud: true });
+      return { pending: false, user: Auth.current() };
+    }
+    /* offline fallback: local account on this device only */
     const users = Auth.users();
     if (users.some(u => u.phone === phone)) throw new Error('الرقم ده مسجّل قبل كده، جرّب تسجيل الدخول.');
     const u = { name, phone, email, hash: await hashPass(pass), at: new Date().toISOString() };
     users.push(u); store.set('tz_users', users); store.set('tz_session', phone);
-    return u;
+    store.set('tz_user_cache', Object.assign({}, u, { cloud: false }));
+    return { pending: false, user: Auth.current() };
   },
-  async login(phone, pass) {
-    const u = Auth.users().find(x => x.phone === phone);
-    if (!u) throw new Error('مفيش حساب بالرقم ده.');
+  async login(idOrPhone, pass) {
+    const v = String(idOrPhone || '').trim();
+    if (DB.online && v.includes('@')) {
+      const { data, error } = await DB.client.auth.signInWithPassword({ email: v, password: pass });
+      if (error) throw new Error(authError(error.message));
+      DB.session = data.session;
+      const u = data.session.user;
+      const p = await DB.profile();
+      const meta = u.user_metadata || {};
+      store.set('tz_user_cache', {
+        id: u.id, email: u.email,
+        name: (p && p.full_name) || meta.full_name || String(u.email).split('@')[0],
+        phone: (p && p.phone) || meta.phone || '', cloud: true
+      });
+      return Auth.current();
+    }
+    const u = Auth.users().find(x => x.phone === v || x.email === v);
+    if (!u) throw new Error(DB.online ? 'اكتب إيميلك عشان تدخل (الحسابات بقت على السيرفر).' : 'مفيش حساب بالرقم ده.');
     if (u.hash !== await hashPass(pass)) throw new Error('كلمة السر غلط.');
-    store.set('tz_session', phone); return u;
+    store.set('tz_session', u.phone);
+    store.set('tz_user_cache', Object.assign({}, u, { cloud: false }));
+    return Auth.current();
   },
-  logout() { localStorage.removeItem('tz_session'); }
+  async logout() {
+    if (DB.online && DB.client) { try { await DB.client.auth.signOut(); } catch (e) {} }
+    DB.session = null;
+    localStorage.removeItem('tz_session');
+    store.set('tz_user_cache', null);
+  }
 };
 
 /* ---------- orders ---------- */
 const Orders = {
   all() { return store.get('tz_orders', []); },
-  forUser(phone) { return Orders.all().filter(o => o.phone === phone).sort((a, b) => b.at.localeCompare(a.at)); },
-  create(order) {
-    const all = Orders.all();
-    order.code = 'TZ-' + String(Date.now()).slice(-6);
+  byCode(code) { return Orders.all().find(o => o.code === code) || null; },
+  async create(order) {
+    order.code = order.code || ('TZ-' + String(Date.now()).slice(-6));
     order.at = new Date().toISOString();
-    order.status = 'قيد المراجعة';
-    all.push(order); store.set('tz_orders', all); return order;
+    order.status = order.status || 'قيد المراجعة';
+    order.cloud = false;
+    if (DB.online && DB.client && DB.session) {
+      try {
+        const row = {
+          code: order.code, user_id: DB.session.user.id,
+          name: order.name, phone: order.phone,
+          governorate: order.gov, city: order.city, address: order.address,
+          notes: order.notes, payment: order.pay,
+          items: order.items, subtotal: order.subtotal,
+          shipping: order.shipping, total: order.total
+        };
+        const { error } = await DB.client.from('orders').insert(row);
+        if (!error) order.cloud = true; else order.syncError = error.message;
+      } catch (e) { order.syncError = e.message; }
+    }
+    const all = Orders.all(); all.push(order); store.set('tz_orders', all);
+    return order;
   },
-  byCode(code) { return Orders.all().find(o => o.code === code) || null; }
+  async list() {
+    if (DB.online && DB.client && DB.session) {
+      try {
+        const { data, error } = await DB.client.from('orders')
+          .select('code,created_at,status,items,total,payment,address,governorate,city')
+          .order('created_at', { ascending: false });
+        if (!error && data) {
+          return data.map(r => ({
+            code: r.code, at: r.created_at,
+            status: r.status === 'pending' ? 'قيد المراجعة' : r.status,
+            items: r.items || [], total: Number(r.total),
+            pay: r.payment, address: r.address, cloud: true
+          }));
+        }
+      } catch (e) { /* fall through to local */ }
+    }
+    const u = Auth.current();
+    const all = Orders.all().slice();
+    const mine = (u && u.phone) ? all.filter(o => o.phone === u.phone) : all;
+    return mine.sort((a, b) => String(b.at || '').localeCompare(String(a.at || '')));
+  }
 };
 
 /* ---------- ui bits ---------- */
@@ -150,7 +294,7 @@ function renderFooter() {
   const host = $('#site-footer'); if (!host) return;
   host.innerHTML = `
   <div class="container">
-    <div class="demo">نسخة تجريبية (Demo) — الموقع ده نموذج شغل من Omar Abdelrhman Design. الأسعار والمواصفات مأخوذة من متجر ${PRICE_SOURCE.store} بتاريخ ${PRICE_SOURCE.date}، والطلب والتسجيل محفوظين على جهازك فقط لحد ما نربط قاعدة بيانات حقيقية.</div>
+    <div class="demo">نسخة تجريبية (Demo) — الموقع ده نموذج شغل من Omar Abdelrhman Design. الأسعار والمواصفات مأخوذة من متجر ${PRICE_SOURCE.store} بتاريخ ${PRICE_SOURCE.date}، والحساب والطلبات محفوظين على سيرفر آمن (Supabase)، ونسخة على جهازك لو النت قطع.</div>
     <div class="cols">
       <div class="about">
         <div class="logo" style="color:#fff"><span class="mark">TZ</span><span style="color:#fff">تك زون<small style="color:#8ea3c0">Tech Zone Egypt</small></span></div>
@@ -198,10 +342,14 @@ function bindAddButtons(root = document) {
 function catName(id) { const c = CATEGORIES.find(x => x.id === id); return c ? c.name : id; }
 
 /* ---------- boot ---------- */
-document.addEventListener('DOMContentLoaded', () => {
+document.addEventListener('DOMContentLoaded', async () => {
+  try { await Auth.init(); } catch (e) { console.warn('auth init failed', e); }
   const page = document.body.dataset.page;
   renderHeader(page);
   renderFooter();
   bindAddButtons();
   renderCartCount();
 });
+
+/* debug handle (also handy for support) */
+window.TZ = { DB, Auth, Orders, Cart };

@@ -43,6 +43,7 @@ function renderSuccess(order) {
     <div class="srow"><span>عدد المنتجات</span><span>${order.items.length} منتج</span></div>
     <div class="srow total"><span>الإجمالي</span><span>${money(order.total)}</span></div>
     <p style="font-size:13px;color:#667085">هنتواصل معاك على ${esc(order.phone)} لتأكيد الطلب وميعاد التوصيل.</p>
+    ${order.cloud ? '' : '<div class="notice" style="margin-bottom:12px">الطلب محفوظ على الجهاز ده ولسه مش متزامن مع السيرفر — هيظهر في «طلباتي» على نفس الجهاز، ولو عندك حساب على السيرفر هيتزامن أول ما النت يرجع.</div>'}
     <div style="display:flex;gap:10px;flex-wrap:wrap">
       <a class="btn primary" href="account.html#orders">طلباتي</a>
       <a class="btn line" href="shop.html">متابعة التسوّق</a>
@@ -50,7 +51,8 @@ function renderSuccess(order) {
   </section>`;
 }
 
-document.addEventListener('DOMContentLoaded', () => {
+document.addEventListener('DOMContentLoaded', async () => {
+  try { await Auth.init(); } catch (e) {}
   const doneCode = new URLSearchParams(location.search).get('done');
   if (doneCode) { const o = Orders.byCode(doneCode); if (o) { renderSuccess(o); return; } }
 
@@ -94,14 +96,14 @@ document.addEventListener('DOMContentLoaded', () => {
           <label class="payopt"><input type="radio" name="pay" value="فودافون كاش"> فودافون كاش <small>تحويل على محفظة المتجر قبل الشحن</small></label>
         </div>
         <button class="btn primary block" style="margin-top:18px" type="submit">تأكيد الطلب — ${money(Cart.total())}</button>
-        <p style="font-size:11.5px;color:#98a2b3;margin:10px 0 0">نسخة تجريبية: مفيش دفع حقيقي، والطلب بيتحفظ على جهازك.</p>
+        <p style="font-size:11.5px;color:#98a2b3;margin:10px 0 0">مفيش دفع أونلاين — بتدفع للمندوب أو بتحوّل. طلبك بيتحفظ في حسابك ويفضل ظاهر في «طلباتي».</p>
       </form>
     </section>
     <aside class="panel">${summaryHTML()}</aside>`;
 
   $$('.payopt').forEach(l => l.onclick = () => { $$('.payopt').forEach(x => x.classList.remove('on')); l.classList.add('on'); });
 
-  $('#orderForm').onsubmit = e => {
+  $('#orderForm').onsubmit = async e => {
     e.preventDefault();
     const name = $('#name').value.trim(), phone = $('#phone').value.trim();
     const gov = $('#gov').value, city = $('#city').value.trim(), addr = $('#addr').value.trim();
@@ -112,7 +114,9 @@ document.addEventListener('DOMContentLoaded', () => {
     if (!city) return toast('اكتب المدينة أو المركز');
     if (addr.length < 6) return toast('اكتب العنوان بالتفصيل');
     const items = Cart.lines().map(l => ({ id: l.p.id, name: l.p.name, price: l.p.price, qty: l.qty }));
-    const order = Orders.create({
+    const btn = $('#orderForm button[type=submit]');
+    if (btn) { btn.disabled = true; btn.textContent = 'بنسجّل الطلب…'; }
+    const order = await Orders.create({
       name, phone, gov, city, address: addr + ' — ' + city, notes, pay,
       items, subtotal: Cart.subtotal(), shipping: Cart.shipping(), total: Cart.total()
     });
